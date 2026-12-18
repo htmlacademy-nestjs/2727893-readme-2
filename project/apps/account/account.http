@@ -1,0 +1,43 @@
+@base = http://localhost:3000/api
+@accessToken = replace-with-access-token
+@refreshToken = replace-with-refresh-token
+
+### Register
+POST {{base}}/users/register
+Content-Type: application/json
+
+{ "email": "reader@example.com", "name": "Test Reader", "password": "secret12" }
+
+### Login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "reader@example.com", "password": "secret12" }
+
+### Replace with the ID from the registration response
+GET {{base}}/users/{{userId}}
+
+### Check the current access token
+GET {{base}}/auth/check
+Authorization: Bearer {{accessToken}}
+
+### Rotate refresh token (the previous token becomes invalid)
+POST {{base}}/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshToken}}" }
+
+### Change password and revoke refresh sessions
+PATCH {{base}}/auth/password
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "currentPassword": "secret12", "newPassword": "newsecret12" }
+
+### Subscribe
+POST {{base}}/users/{{userId}}/subscribe
+Authorization: Bearer {{accessToken}}
+
+### Unsubscribe
+DELETE {{base}}/users/{{userId}}/subscribe
+Authorization: Bearer {{accessToken}}

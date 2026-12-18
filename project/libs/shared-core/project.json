@@ -1,0 +1,7 @@
+{
+  "name": "shared-core",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared-core/src",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:util"]
+}
