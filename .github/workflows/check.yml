@@ -11,19 +11,17 @@ jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project
     steps:
-    - name: Set up Node.js
-      uses: actions/setup-node@v1
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
       with:
-        node-version: '16'
-
-    - uses: actions/checkout@master
-      name: Checkout
-
-    - name: Install dependencies
-      run: |
-        if [ -f 'package.json' ]; then npm install; else echo 'Skip. The file package.json does not exist'; fi
-
-    - name: Run checks
-      run: |
-        if [ -f 'package.json' ]; then npm run lint; else echo 'Skip. The file package.json does not exist'; fi
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: project/package-lock.json
+    - run: npm ci
+    - run: npm run lint
+    - run: npm test
+    - run: npm run build
