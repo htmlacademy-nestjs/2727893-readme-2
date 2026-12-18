@@ -1,0 +1,19 @@
+@base = http://localhost:3002/api
+@fileId = replace-with-uploaded-file-id
+
+### Upload an avatar (place a JPEG file next to this request file)
+POST {{base}}/files?kind=avatar
+Content-Type: multipart/form-data; boundary=readme
+
+--readme
+Content-Disposition: form-data; name="file"; filename="avatar.jpg"
+Content-Type: image/jpeg
+
+< ./avatar.jpg
+--readme--
+
+### Metadata
+GET {{base}}/files/{{fileId}}
+
+### Content
+GET {{base}}/files/{{fileId}}/content

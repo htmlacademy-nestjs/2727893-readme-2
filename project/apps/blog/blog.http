@@ -1,0 +1,24 @@
+@base = http://localhost:3001/api
+@postId = replace-with-post-id
+@userId = 00000000-0000-4000-8000-000000000001
+
+### Create
+POST {{base}}/posts
+Content-Type: application/json
+
+{ "type": "link", "authorId": "{{userId}}", "url": "https://example.com", "tags": ["Node", "node"] }
+
+### List
+GET {{base}}/posts
+
+### Details
+GET {{base}}/posts/{{postId}}
+
+### Edit
+PATCH {{base}}/posts/{{postId}}
+Content-Type: application/json
+
+{ "description": "Updated link" }
+
+### Delete
+DELETE {{base}}/posts/{{postId}}
