@@ -1,7 +1,7 @@
 # Личный проект «Readme»
 
-* Студент: [Неопознанный енот](https://up.htmlacademy.ru/nodejs-2-individual/2/user/2727893).
-* Наставник: `Неизвестно`.
+* Студент: [Фёдорова Ирина Романовна](https://up.htmlacademy.ru/nodejs-2-individual/2/user/2727893).
+* Наставник: `Наставника нет`.
 
 ---
 
