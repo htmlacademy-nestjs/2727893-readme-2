@@ -1,12 +1,10 @@
-import { Injectable } from '@nestjs/common';
-import { MemoryRepository } from '@readme/shared-core';
+import { Repository } from '@readme/shared-types';
 import { UserEntity } from './user.entity';
 
-@Injectable()
-export class UsersRepository extends MemoryRepository<UserEntity> {
-  async findByEmail(email: string): Promise<UserEntity | null> {
-    return (
-      [...this.records.values()].find((user) => user.email === email) ?? null
-    );
-  }
+export abstract class UsersRepository implements Repository<UserEntity> {
+  abstract findByEmail(email: string): Promise<UserEntity | null>;
+  abstract findById(id: string): Promise<UserEntity | null>;
+  abstract findAll(): Promise<UserEntity[]>;
+  abstract save(user: UserEntity): Promise<UserEntity>;
+  abstract delete(id: string): Promise<boolean>;
 }

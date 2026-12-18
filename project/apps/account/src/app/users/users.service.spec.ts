@@ -1,6 +1,17 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UsersRepository } from './users.repository';
+import { MemoryRepository } from '@readme/shared-core';
+import { UserEntity } from './user.entity';
+
+class TestUsersRepository
+  extends MemoryRepository<UserEntity>
+  implements UsersRepository
+{
+  async findByEmail(email: string) {
+    return (await this.findAll()).find((user) => user.email === email) ?? null;
+  }
+}
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -12,7 +23,7 @@ describe('UsersService', () => {
   };
 
   beforeEach(() => {
-    repository = new UsersRepository();
+    repository = new TestUsersRepository();
     service = new UsersService(repository);
   });
 
