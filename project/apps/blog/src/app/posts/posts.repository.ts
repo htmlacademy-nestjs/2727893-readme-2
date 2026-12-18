@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { MemoryRepository } from '@readme/shared-core';
-import { Post } from '@readme/shared-types';
+import { Post, Repository } from '@readme/shared-types';
 
-@Injectable()
-export class PostsRepository extends MemoryRepository<Post> {}
+export abstract class PostsRepository implements Repository<Post> {
+  abstract findById(id: string): Promise<Post | null>;
+  abstract findAll(): Promise<Post[]>;
+  abstract save(post: Post): Promise<Post>;
+  abstract delete(id: string): Promise<boolean>;
+}
