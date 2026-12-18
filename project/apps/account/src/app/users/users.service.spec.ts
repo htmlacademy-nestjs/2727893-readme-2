@@ -1,7 +1,9 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UsersRepository } from './users.repository';
-import { MemoryRepository } from '@readme/shared-core';
+import { FileMetadataClient, MemoryRepository } from '@readme/shared-core';
+import { ConfigService } from '@nestjs/config';
+import { SubscriptionsRepository } from './subscriptions.repository';
 import { UserEntity } from './user.entity';
 
 class TestUsersRepository
@@ -24,7 +26,17 @@ describe('UsersService', () => {
 
   beforeEach(() => {
     repository = new TestUsersRepository();
-    service = new UsersService(repository);
+    const subscriptions: SubscriptionsRepository = {
+      add: async () => undefined,
+      remove: async () => undefined,
+      following: async () => [],
+      countSubscribers: async () => 0,
+    };
+    service = new UsersService(
+      repository,
+      subscriptions,
+      new FileMetadataClient(new ConfigService()),
+    );
   });
 
   it('hashes the password and never exposes it in public responses', async () => {

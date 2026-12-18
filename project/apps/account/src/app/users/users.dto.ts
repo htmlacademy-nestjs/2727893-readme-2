@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsOptional, IsString, Length } from 'class-validator';
+import { IsEmail, IsOptional, IsString, IsUUID, Length } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export class RegisterUserDto {
@@ -22,7 +22,7 @@ export class RegisterUserDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsUUID()
   avatarId?: string;
 }
 
@@ -41,6 +41,7 @@ export class LoginUserDto {
 }
 
 export class UserResponseDto {
+  @ApiProperty({ default: 0 }) subscribersCount!: number;
   @ApiProperty() id!: string;
   @ApiProperty() email!: string;
   @ApiProperty() name!: string;

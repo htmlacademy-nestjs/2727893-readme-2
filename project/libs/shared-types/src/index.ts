@@ -42,6 +42,8 @@ export interface Post {
   isRepost: boolean;
   originalId?: string;
   originalAuthorId?: string;
+  likesCount?: number;
+  commentsCount?: number;
 }
 
 export interface Comment {

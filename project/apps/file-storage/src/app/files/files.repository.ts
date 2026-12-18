@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { MemoryRepository } from '@readme/shared-core';
-import { FileMetadata } from '@readme/shared-types';
+import { FileMetadata, Repository } from '@readme/shared-types';
 
-@Injectable()
-export class FilesRepository extends MemoryRepository<FileMetadata> {}
+export abstract class FilesRepository implements Repository<FileMetadata> {
+  abstract findById(id: string): Promise<FileMetadata | null>;
+  abstract findAll(): Promise<FileMetadata[]>;
+  abstract save(file: FileMetadata): Promise<FileMetadata>;
+  abstract delete(id: string): Promise<boolean>;
+}

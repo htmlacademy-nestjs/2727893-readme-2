@@ -5,40 +5,18 @@ const { randomBytes } = require('node:crypto');
 const path = require('node:path');
 const net = require('node:net');
 const root = path.join(__dirname, '..');
-// PostgreSQL 14 initdb on Windows cannot initialise UTF-8 data from a non-ASCII
-// binary path. Existing NTFS short names avoid changing Windows locale/settings.
-if (process.platform === 'win32' && /[^\x00-\x7f]/u.test(root)) {
-  const resolved = spawnSync(
-    'powershell.exe',
-    [
-      '-NoProfile',
-      '-NonInteractive',
-      '-Command',
-      '$pgFs = New-Object -ComObject Scripting.FileSystemObject; $pgFs.GetFolder($env:README_TEST_ROOT).ShortPath',
-    ],
-    {
-      encoding: 'utf8',
-      env: { ...process.env, README_TEST_ROOT: root },
-      windowsHide: true,
-    },
-  );
-  const shortRoot = resolved.stdout?.trim();
-  if (resolved.status !== 0 || !shortRoot || /[^\x00-\x7f]/u.test(shortRoot)) {
-    throw new Error(
-      'PostgreSQL 14 test needs an ASCII workspace path or enabled NTFS short names.',
-    );
-  }
-  const result = spawnSync(
-    process.execPath,
-    [
-      '--preserve-symlinks',
-      '--preserve-symlinks-main',
-      path.join(shortRoot, 'tools/test-postgres.cjs'),
-    ],
-    { cwd: shortRoot, env: process.env, stdio: 'inherit', windowsHide: true },
-  );
-  process.exit(result.status ?? 1);
-}
+require('./ascii-test-path.cjs')(__filename);
+const { JwtService } = require('@nestjs/jwt');
+const accessSecret = randomBytes(48).toString('hex');
+const accessToken = new JwtService({ secret: accessSecret }).sign(
+  {
+    sub: '00000000-0000-4000-8000-000000000001',
+    email: 'test@example.com',
+    name: 'Test Reader',
+    tokenUse: 'access',
+  },
+  { issuer: 'readme', audience: 'readme-api', expiresIn: 3600 },
+);
 let database;
 let directory;
 let child;
@@ -55,7 +33,10 @@ async function freePort() {
 async function request(route, method = 'GET', body) {
   const response = await fetch(`http://127.0.0.1:3181/api${route}`, {
     method,
-    headers: body ? { 'content-type': 'application/json' } : undefined,
+    headers: {
+      ...(body ? { 'content-type': 'application/json' } : {}),
+      authorization: `Bearer ${accessToken}`,
+    },
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(5000),
   });
@@ -86,7 +67,12 @@ async function stop() {
 async function start(uri) {
   child = spawn(process.execPath, ['dist/apps/blog/main.js'], {
     cwd: root,
-    env: { ...process.env, PORT: '3181', DATABASE_URL: uri },
+    env: {
+      ...process.env,
+      PORT: '3181',
+      DATABASE_URL: uri,
+      JWT_ACCESS_SECRET: accessSecret,
+    },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
   });
@@ -171,7 +157,6 @@ async function main() {
     const authorId = '00000000-0000-4000-8000-000000000001';
     const created = await request('/posts', 'POST', {
       type: 'link',
-      authorId,
       url: 'https://example.com',
       tags: ['Node', 'node'],
     });
