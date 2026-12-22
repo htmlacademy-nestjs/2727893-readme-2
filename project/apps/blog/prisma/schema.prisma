@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PostType {
+  video
+  text
+  quote
+  photo
+  link
+}
+
+enum PostStatus {
+  published
+  draft
+}
+
+model Post {
+  id               String     @id @default(uuid()) @db.Uuid
+  authorId         String     @db.Uuid
+  type             PostType
+  status           PostStatus @default(published)
+  title            String?    @db.VarChar(50)
+  videoUrl         String?
+  announcement     String?    @db.VarChar(255)
+  text             String?    @db.VarChar(1024)
+  quote            String?    @db.VarChar(300)
+  quoteAuthor      String?    @db.VarChar(50)
+  photoId          String?    @db.Uuid
+  url              String?
+  description      String?    @db.VarChar(300)
+  tags             String[]   @default([])
+  createdAt        DateTime   @default(now()) @db.Timestamptz(3)
+  publishedAt      DateTime   @default(now()) @db.Timestamptz(3)
+  isRepost         Boolean    @default(false)
+  originalId       String?    @db.Uuid
+  originalAuthorId String?    @db.Uuid
+  comments         Comment[]
+  likes            Like[]
+
+  @@unique([authorId, originalId])
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([authorId, status])
+  @@index([tags], type: Gin)
+}
+
+model Comment {
+  id        String   @id @default(uuid()) @db.Uuid
+  postId    String   @db.Uuid
+  authorId  String   @db.Uuid
+  text      String   @db.VarChar(300)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt(sort: Desc)])
+}
+
+model Like {
+  postId    String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+}
