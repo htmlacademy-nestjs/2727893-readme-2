@@ -10,14 +10,27 @@
     "importHelpers": true,
     "target": "es2015",
     "module": "esnext",
-    "lib": ["es2020", "dom"],
+    "lib": [
+      "es2020",
+      "dom"
+    ],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "strict": false,
     "paths": {
-      "@readme/shared-types": ["./libs/shared-types/src/index.ts"],
-      "@readme/shared-core": ["./libs/shared-core/src/index.ts"]
+      "@readme/shared-types": [
+        "./libs/shared-types/src/index.ts"
+      ],
+      "@readme/shared-core": [
+        "./libs/shared-core/src/index.ts"
+      ],
+      "@readme/shared-auth": [
+        "./libs/shared-auth/src/index.ts"
+      ]
     }
   },
-  "exclude": ["node_modules", "tmp"]
+  "exclude": [
+    "node_modules",
+    "tmp"
+  ]
 }

@@ -1,15 +1,32 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  AccessClaims,
+  AccessGuard,
+  AnonymousGuard,
+  CurrentUser,
+} from '@readme/shared-auth';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiBearerAuth,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { UsersService } from './users.service';
-import { LoginUserDto, RegisterUserDto, UserResponseDto } from './users.dto';
+import { RegisterUserDto, UserResponseDto } from './users.dto';
 
 @ApiTags('users')
 @Controller('users')
@@ -17,6 +34,7 @@ export class UsersController {
   constructor(private readonly users: UsersService) {}
 
   @Post('register')
+  @UseGuards(AnonymousGuard)
   @ApiCreatedResponse({ type: UserResponseDto })
   @ApiConflictResponse({ description: 'Email is already registered' })
   @ApiBadRequestResponse({ description: 'Invalid registration data' })
@@ -24,18 +42,44 @@ export class UsersController {
     return this.users.register(dto);
   }
 
-  @Post('login')
-  @HttpCode(200)
-  @ApiOkResponse({ type: UserResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Invalid credentials' })
-  login(@Body() dto: LoginUserDto) {
-    return this.users.login(dto);
+  @Get('me/subscriptions')
+  @UseGuards(AccessGuard)
+  @ApiBearerAuth()
+  @ApiOkResponse({
+    schema: { type: 'array', items: { type: 'string', format: 'uuid' } },
+  })
+  following(@CurrentUser() user: AccessClaims) {
+    return this.users.following(user.sub);
+  }
+
+  @Post(':id/subscribe')
+  @HttpCode(204)
+  @UseGuards(AccessGuard)
+  @ApiBearerAuth()
+  @ApiNoContentResponse()
+  subscribe(
+    @CurrentUser() user: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.users.subscribe(user.sub, id);
+  }
+
+  @Delete(':id/subscribe')
+  @HttpCode(204)
+  @UseGuards(AccessGuard)
+  @ApiBearerAuth()
+  @ApiNoContentResponse()
+  unsubscribe(
+    @CurrentUser() user: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.users.unsubscribe(user.sub, id);
   }
 
   @Get(':id')
   @ApiOkResponse({ type: UserResponseDto })
   @ApiNotFoundResponse({ description: 'User not found' })
-  getById(@Param('id') id: string) {
+  getById(@Param('id', ParseUUIDPipe) id: string) {
     return this.users.getById(id);
   }
 }

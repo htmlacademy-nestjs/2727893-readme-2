@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
+const { randomBytes } = require('node:crypto');
+const accessSecret = randomBytes(48).toString('hex');
+const refreshSecret = randomBytes(48).toString('hex');
 const root = path.join(__dirname, '..');
 process.env.MONGOMS_DOWNLOAD_DIR ??= path.join(
   root,
@@ -33,7 +36,13 @@ async function stop() {
 async function start(uri) {
   child = spawn(process.execPath, ['dist/apps/account/main.js'], {
     cwd: root,
-    env: { ...process.env, PORT: '3180', MONGO_URL: uri },
+    env: {
+      ...process.env,
+      PORT: '3180',
+      MONGO_URL: uri,
+      JWT_ACCESS_SECRET: accessSecret,
+      JWT_REFRESH_SECRET: refreshSecret,
+    },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let logs = '';
@@ -69,13 +78,10 @@ async function main() {
     assert.equal(created.status, 201);
     assert.equal(created.body.passwordHash, undefined);
     const login = { email: data.email, password: data.password };
-    assert.equal(
-      (await request('/api/users/login', 'POST', login)).status,
-      200,
-    );
+    assert.equal((await request('/api/auth/login', 'POST', login)).status, 200);
     assert.equal(
       (
-        await request('/api/users/login', 'POST', {
+        await request('/api/auth/login', 'POST', {
           ...login,
           password: 'wrong123',
         })
@@ -116,10 +122,7 @@ async function main() {
     assert.equal(persisted.status, 200);
     assert.equal(persisted.body.email, data.email);
     assert.equal(persisted.body.passwordHash, undefined);
-    assert.equal(
-      (await request('/api/users/login', 'POST', login)).status,
-      200,
-    );
+    assert.equal((await request('/api/auth/login', 'POST', login)).status, 200);
     console.log(
       'PASS: MongoDB persistence across server restart, bcrypt hash, login, concurrent unique email, public response privacy',
     );

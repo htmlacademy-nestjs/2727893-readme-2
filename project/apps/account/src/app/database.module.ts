@@ -6,7 +6,7 @@ import { MongooseModule } from '@nestjs/mongoose';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: 'apps/account/.env',
+      envFilePath: ['apps/account/.env', '.env'],
       validate: (env) => {
         if (
           typeof env.MONGO_URL !== 'string' ||

@@ -11,18 +11,20 @@
     "start:account": "node tools/nx.cjs run account:serve",
     "start:blog": "node tools/nx.cjs run blog:serve",
     "start:files": "node tools/nx.cjs run file-storage:serve",
-    "test:rest": "node tools/smoke-rest.cjs",
+    "test:rest": "node tools/test-api.cjs",
     "setup:account": "node tools/setup-account-env.cjs",
     "test:mongo": "node tools/test-mongo.cjs",
     "setup:blog": "node tools/setup-blog-env.cjs",
     "postinstall": "node tools/prisma.cjs generate",
-    "test:postgres": "node tools/test-postgres.cjs"
+    "test:postgres": "node tools/test-postgres.cjs",
+    "setup:auth": "node tools/setup-auth-env.cjs"
   },
   "private": true,
   "dependencies": {
     "@nestjs/common": "^12.0.0",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.0.0",
+    "@nestjs/jwt": "^12.0.5",
     "@nestjs/mongoose": "^12.0.2",
     "@nestjs/platform-express": "^12.0.0",
     "@nestjs/swagger": "^12.1.3",

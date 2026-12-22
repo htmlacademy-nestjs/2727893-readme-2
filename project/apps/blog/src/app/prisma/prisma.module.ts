@@ -6,7 +6,7 @@ import { PrismaService } from './prisma.service';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: 'apps/blog/.env',
+      envFilePath: ['apps/blog/.env', '.env'],
       validate: (env) => {
         if (
           typeof env.DATABASE_URL !== 'string' ||
